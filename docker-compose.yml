@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bright-ecom-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bright
+      POSTGRES_PASSWORD: bright
+      POSTGRES_DB: bright_ecom
+    # Host 5433 = app default DATABASE_URL. If password fails for user bright, volume had other creds: npm run docker:reset then npm run db:migrate (wipes DB).
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bright -d bright_ecom"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

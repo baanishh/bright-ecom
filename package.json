@@ -1,0 +1,27 @@
+{
+  "name": "bright-ecom",
+  "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev:api\" \"wait-on -t 120000 -i 1000 http-get://127.0.0.1:3002/health && npm run dev -w web\"",
+    "dev:admin": "concurrently -n api,admin -c magenta,green \"npm run dev:api\" \"wait-on -t 120000 -i 1000 http-get://127.0.0.1:3002/health && npm run dev:admin -w web\"",
+    "dev:full": "npm run docker:up && npm run db:migrate && npm run dev",
+    "dev:web": "npm run dev -w web",
+    "dev:api": "cd api && ( [ -x .venv/bin/python ] || python3 -m venv .venv ) && .venv/bin/pip install -q -e . && .venv/bin/uvicorn bright_ecom.presentation.main:app --reload --host 127.0.0.1 --port 3002",
+    "db:migrate": "cd api && ( [ -x .venv/bin/python ] || python3 -m venv .venv ) && .venv/bin/pip install -q -e . && .venv/bin/alembic upgrade head",
+    "db:setup-local": "bash scripts/setup-local-postgres.sh",
+    "docker:up": "docker compose up -d --wait",
+    "docker:reset": "docker compose down -v && docker compose up -d --wait"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4",
+    "wait-on": "^8.0.1"
+  }
+}

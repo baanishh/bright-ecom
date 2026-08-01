@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bright-ecom-api"
+version = "0.1.0"
+description = "Bright e-commerce API (PostgreSQL + SQLAlchemy)"
+requires-python = ">=3.11"
+dependencies = [
+  "alembic>=1.14.0",
+  "bcrypt>=4.2.0",
+  "email-validator>=2.2.0",
+  "fastapi>=0.115.6",
+  "python-multipart>=0.0.20",
+  "psycopg[binary]>=3.2.3",
+  "pydantic-settings>=2.7.0",
+  "pyjwt>=2.10.0",
+  "sqlalchemy>=2.0.36",
+  "uvicorn[standard]>=0.34.0",
+]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.28.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
