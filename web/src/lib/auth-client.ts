@@ -1,8 +1,6 @@
 import { getApiBaseUrl } from "@/lib/api-base-url";
-import { clearClientCart } from "@/lib/cart/client-cart";
+import { useAuthStore } from "@/store/use-auth-store";
 
-const STORAGE_KEY = "bright_ecom_auth";
-const AUTH_META_COOKIE = "bright_ecom_auth_meta";
 
 export type AuthUser = {
   id: string;
@@ -196,37 +194,17 @@ function dispatchAuthSessionChanged(): void {
 }
 
 export function persistAuthSession(session: AuthSession): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-  const payload = encodeURIComponent(
-    JSON.stringify({
-      roles: session.user.roles,
-      hasToken: Boolean(session.accessToken),
-    }),
-  );
-  document.cookie = `${AUTH_META_COOKIE}=${payload}; Path=/; Max-Age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+  useAuthStore.getState().setSession(session);
   dispatchAuthSessionChanged();
 }
 
 export function clearAuthSession(): void {
-  if (typeof window === "undefined") return;
-  localStorage.removeItem(STORAGE_KEY);
-  document.cookie = `${AUTH_META_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
-  clearClientCart();
+  useAuthStore.getState().clearSession();
   dispatchAuthSessionChanged();
 }
 
 export function readAuthSession(): AuthSession | null {
-  if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as AuthSession;
-    if (!parsed?.accessToken || !parsed?.user?.id) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  return useAuthStore.getState().session;
 }
 
 export function updateStoredAuthUser(user: AuthUser): void {
@@ -234,6 +212,7 @@ export function updateStoredAuthUser(user: AuthUser): void {
   if (!session) return;
   persistAuthSession({ ...session, user });
 }
+
 
 export function authHeader(session: AuthSession | null): Record<string, string> {
   if (!session?.accessToken) return {};

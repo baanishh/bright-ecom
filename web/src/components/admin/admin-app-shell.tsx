@@ -8,21 +8,30 @@ import { publicAppUrls } from "@/config/public-urls";
 import { clearAuthSession, readAuthSession } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 
-const nav = [
+type NavItem = {
+  href: string;
+  label: string;
+  disabled?: boolean;
+};
+
+const nav: NavItem[] = [
   { href: routes.admin, label: "Dashboard" },
   { href: routes.adminUsers, label: "Users" },
   { href: routes.adminCategories, label: "Categories" },
   { href: routes.adminProducts, label: "Products" },
   { href: routes.adminContent, label: "Home Content" },
   { href: `${routes.admin}#orders`, label: "Orders", disabled: true },
-] as const;
+];
 
 export function AdminAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const session = readAuthSession();
   const profileImageUrl = session?.user?.profileImageUrl ?? null;
-  const profileInitial = (session?.user?.name || session?.user?.email || "A").trim().charAt(0).toUpperCase();
+  const profileInitial = (session?.user?.name || session?.user?.email || "A")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
 
   function handleSignOut() {
     clearAuthSession();
@@ -43,7 +52,8 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
         </div>
         <nav className="flex flex-1 flex-col gap-0.5 p-3" aria-label="Admin">
           {nav.map((item) => {
-            const active = !item.disabled && pathname === item.href.split("#")[0];
+            const active =
+              !item.disabled && pathname === item.href.split("#")[0];
             const className = cn(
               "rounded-lg px-3 py-2.5 text-sm font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-foreground)]/50",
               item.disabled
@@ -55,7 +65,9 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
             return item.disabled ? (
               <span key={item.label} className={className}>
                 {item.label}
-                <span className="ml-1 text-[10px] font-normal uppercase text-[var(--color-foreground-muted)]/60">Soon</span>
+                <span className="ml-1 text-[10px] font-normal uppercase text-[var(--color-foreground-muted)]/60">
+                  Soon
+                </span>
               </span>
             ) : (
               <Link key={item.href} href={item.href} className={className}>
@@ -64,7 +76,7 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="border-t border-[var(--color-border)] p-3">
+        <div className="border-t border-(--color-border) p-3">
           <button
             type="button"
             onClick={handleSignOut}
@@ -77,7 +89,10 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[var(--color-border)] bg-[var(--color-background)]/90 px-4 backdrop-blur sm:px-6">
-          <Link href={routes.admin} className="text-sm font-semibold text-[var(--color-foreground)] lg:hidden">
+          <Link
+            href={routes.admin}
+            className="text-sm font-semibold text-(--color-foreground) lg:hidden"
+          >
             Bright Admin
           </Link>
           <span className="hidden text-xs font-medium uppercase tracking-wider text-[var(--color-foreground-muted)] lg:inline">
@@ -86,7 +101,7 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-3">
             <a
               href={publicAppUrls.clientOrigin}
-              className="text-sm text-[var(--color-foreground-muted)] transition hover:text-[var(--color-foreground)]"
+              className="text-sm text-(--color-foreground-muted) transition hover:text-[var(--color-foreground)]"
               target="_blank"
               rel="noreferrer"
             >
@@ -99,7 +114,11 @@ export function AdminAppShell({ children }: { children: ReactNode }) {
             >
               {profileImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={profileImageUrl} alt="Profile" className="h-full w-full object-cover" />
+                <img
+                  src={profileImageUrl}
+                  alt="Profile"
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 profileInitial
               )}

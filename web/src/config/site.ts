@@ -39,3 +39,5 @@ export const footerColumns = [
   },
 ] as const;
 
+export const footerLegalNote = "Bright Star E-Commerce reference implementation.";
+
